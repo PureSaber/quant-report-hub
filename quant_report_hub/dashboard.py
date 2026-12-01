@@ -372,7 +372,7 @@ def decision_panel(item: dict, out: Path) -> str:
     ]
     if item["error"]:
         parts.append(
-            f'<p class="notice error">{esc(item["error"])}</p><p class="muted">无法确认本次结果，不使用历史成功运行替代。</p>'
+            f'<p class="notice error">{esc(item["error"])}</p><p class="muted">请检查本次运行的文件和日志；以往结果可在历史记录中查看。</p>'
         )
     elif card:
         parts.append(
@@ -380,9 +380,6 @@ def decision_panel(item: dict, out: Path) -> str:
         )
         if identity_text:
             parts.append(f'<p class="identity">{identity_text}</p>')
-        parts.append(
-            '<p class="notice">虚拟模拟账户 · 研究有效性尚待验证。可继续模拟不代表已证明策略适合真实投资。</p>'
-        )
         parts.append(
             f'<p class="notice warning" data-expiry-notice {"" if status == "expired" else "hidden"}>此决策已过期，拟调仓已隐藏。刷新数据并重新生成看板。</p>'
         )
@@ -507,7 +504,7 @@ def experiment_panels(rows: list[dict], out: Path) -> tuple[str, str]:
         key = eligibility["basis_id"] or ""
         blocked = bool(row["error"]) or not row["verified"] or not key
         notice = row.get("measurement_error") or (
-            "口径完整；仅声明兼容，不认证市场有效性" if key else "经济口径未知，仅供只读查看"
+            "可与相同计算口径的实验比较" if key else "缺少计算口径，可查看原始指标"
         )
         checkbox = f'<input class="check experiment-check" type="checkbox" value="{index}" data-basis="{esc(key)}" aria-label="选择 {esc(row["project"])} / {esc(row["run_id"])}" {"disabled" if blocked else ""}>'
         links = evidence_links(Path(row["run_path"]), out)
@@ -516,7 +513,7 @@ def experiment_panels(rows: list[dict], out: Path) -> tuple[str, str]:
         )
         metrics = row["metrics"]
         body[-1] = body[-1].replace(
-            "</td></tr>", f"<p>{esc(notice)}</p>{detail('只读来源指标', metrics)}</td></tr>"
+            "</td></tr>", f"<p>{esc(notice)}</p>{detail('查看原始指标', metrics)}</td></tr>"
         )
         stat_rows = metrics.get("backtest_stats")
         if not isinstance(stat_rows, list) or not all(isinstance(v, dict) for v in stat_rows):
@@ -574,7 +571,7 @@ def render_dashboard(snapshot: dict, out: Path) -> str:
     intro = (
         "比较各测试折、单项干预和三个基准；完整保留负面结果与未解释差异。"
         if paired_only
-        else "集中查看最新决策、相对变化、模拟执行和前向效果；所有数值都来自只读研究产物。"
+        else "查看最新研究结果、模拟调仓、执行进度和后续表现。"
     )
     links = [
         ("decisions", "决策收件箱"),
@@ -636,15 +633,15 @@ def render_dashboard(snapshot: dict, out: Path) -> str:
 <body><div class="shell"><header><div class="brand"><b>Q</b>quant-report-hub</div><nav aria-label="主导航">{navigation}</nav></header>
 <main class="{"paired-only" if paired_only else ""}"><section class="hero"><div><p class="eyebrow">RESEARCH / PAPER / EVIDENCE</p><h1>{hero_title}</h1><p class="intro">{intro}</p></div><div class="meta">{source_count}<br>快照生成于 {esc(snapshot["generated_at"])}<br><span data-refresh-state>静态快照</span></div></section>
 <div class="stats">{stats}</div><noscript><p class="notice warning">启用 JavaScript 后可筛选、对比及检查实时有效期。拟调仓默认隐藏；其他来源信息仍可阅读。</p></noscript>
-<div class="toolbar"><label>搜索 <input id="search" type="search" placeholder="项目、策略或运行编号"></label><label>来源 <select id="source-filter"><option value="all">全部来源</option>{source_options}</select></label><label>状态 <select id="status-filter"><option value="all">全部状态</option><option value="paper_ready">可继续模拟</option><option value="observe">仅观察</option><option value="blocked">运行阻断</option><option value="invalid">来源不可用</option><option value="expired">已过期</option><option value="critical">严重异常</option><option value="warning">提醒</option><option value="info">进度</option><option value="verified">实验产物已校验</option><option value="cached">实验索引缓存</option></select></label><button id="reset-filters" class="ghost-button">重置</button><small>本地只读 · 不运行策略或发送订单</small></div>
+<div class="toolbar"><label>搜索 <input id="search" type="search" placeholder="项目、策略或运行编号"></label><label>来源 <select id="source-filter"><option value="all">全部来源</option>{source_options}</select></label><label>状态 <select id="status-filter"><option value="all">全部状态</option><option value="paper_ready">可继续模拟</option><option value="observe">仅观察</option><option value="blocked">运行阻断</option><option value="invalid">来源不可用</option><option value="expired">已过期</option><option value="critical">严重异常</option><option value="warning">提醒</option><option value="info">进度</option><option value="verified">实验产物已校验</option><option value="cached">实验索引缓存</option></select></label><button id="reset-filters" class="ghost-button">重置</button><small>研究结果与模拟账户</small></div>
 <section id="decisions"><div class="section-head"><h2>决策收件箱</h2><p>按异常、阻断、过期和可模拟状态排序</p></div>{inbox}</section>
-<section id="alerts"><div class="section-head"><h2>风险与异常</h2><p>可供调度器或通知系统读取同名 alerts.json</p></div>{alerts}</section>
-<section id="accounts"><div class="section-head"><h2>模拟账户汇总</h2><p>按已校验 standard/v2 账户快照汇总</p></div>{accounts}</section>
-<section id="current-details"><div class="section-head"><h2>最新决策详情</h2><p>每个目录以 latest.json 为准</p></div>{current}</section>
-<section id="experiments"><div class="section-head"><h2>实验与证据</h2><button id="compare-button" class="compare-button" disabled>对比所选实验（0）</button></div><p class="meta">索引仅用于定位运行。存在标准产物时重新校验来源；损坏或缺失的产物不采用缓存指标。</p><p class="meta">{esc(snapshot["index_notice"])}</p>{experiments}</section>
-<section id="comparison" hidden><div class="section-head"><h2>所选实验对比</h2></div><p class="notice">逐项并列展示原始指标，不进行收益排名。比较前请核对配置中的观察区间、币种、收益频率与成本假设。</p>{comparisons}</section>
+<section id="alerts"><div class="section-head"><h2>风险与异常</h2><p>查看异常原因和相关运行记录</p></div>{alerts}</section>
+<section id="accounts"><div class="section-head"><h2>模拟账户汇总</h2><p>查看持仓、现金和净值</p></div>{accounts}</section>
+<section id="current-details"><div class="section-head"><h2>最新决策详情</h2><p>查看各项目最近一次运行</p></div>{current}</section>
+<section id="experiments"><div class="section-head"><h2>实验与证据</h2><button id="compare-button" class="compare-button" disabled>对比所选实验（0）</button></div><p class="meta">选择计算口径一致的实验，查看指标对比。</p><p class="meta">{esc(snapshot["index_notice"])}</p>{experiments}</section>
+<section id="comparison" hidden><div class="section-head"><h2>所选实验对比</h2></div><p class="meta">并列展示实验指标。比较时请结合观察区间、币种、收益频率与成本设置。</p>{comparisons}</section>
 {paired}<section id="history"><div class="section-head"><h2>历史记录</h2><p>历史拟调仓不作为当前操作展示</p></div>{"".join(history)}</section></main>
-<footer>Quant Report Hub · 研究与模拟用途。账本完整性校验不等于策略投资有效性。看板不修改决策、实验索引或标准产物；证据链接需要原文件留在本机。</footer></div><script>{SCRIPT}{PAIRED_SCRIPT}</script></body></html>"""
+<footer>Quant Report Hub · 研究结果与模拟跟踪。打开来源链接需要本机保留对应文件。</footer></div><script>{SCRIPT}{PAIRED_SCRIPT}</script></body></html>"""
 
 
 def write_dashboard_bundle(

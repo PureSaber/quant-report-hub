@@ -53,7 +53,7 @@ def _family_inventory(audit):
         )
         rows.append("<tr>" + "".join(f"<td>{escape(str(cell))}</td>" for cell in cells) + "</tr>")
     problems = [*audit.get("unavailable_reasons", []), *audit.get("collection_errors", [])]
-    html = "<section><h2>完整尝试与缺失记录</h2><p>保留失败、中断、重试及尚未登记的成员；不能只展示成功结果。</p>"
+    html = "<section><h2>全部实验记录</h2><p>查看成功、失败、中断、重试和待登记的实验。</p>"
     if rows:
         html += (
             '<div class="scroll"><table><tr><th>研究 / 候选</th><th>尝试或占位标识</th>'
@@ -106,9 +106,7 @@ def render_evidence(source: Path, output: Path, *, expected_sha256: str):
                 "not requested / unavailable"
                 if method is None
                 else (
-                    "available (not an investment approval)"
-                    if method["available"]
-                    else method.get("reason", "unavailable")
+                    "可查看统计结果" if method["available"] else method.get("reason", "unavailable")
                 )
             )
             cards.append((name, status))
@@ -120,7 +118,7 @@ def render_evidence(source: Path, output: Path, *, expected_sha256: str):
         title = "收益差额：受控配对实验"
     html = '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     html += "<style>body{font:16px/1.6 system-ui;max-width:1100px;margin:40px auto;padding:20px;color:#172534}td,th{padding:12px;border-bottom:1px solid #ccd;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%}.scroll{overflow:auto}section{padding:18px;background:#f4f6fa;margin:20px 0;border-radius:10px}</style>"
-    html += f"<title>{title}</title><h1>{title}</h1><p>核验输入快照 SHA-256：{escape(expected_sha256)}。未重新运行统计检验或证明原始数据真实。</p>"
+    html += f"<title>{title}</title><h1>{title}</h1><p>汇总已保存的统计结果与实验记录。</p>"
     html += family_html + "<table><tr><th>证据</th><th>状态 / 数值</th></tr>"
     html += "".join(
         f"<tr><td>{escape(str(k))}</td><td>{escape(str(v))}</td></tr>" for k, v in cards
@@ -130,7 +128,8 @@ def render_evidence(source: Path, output: Path, *, expected_sha256: str):
         + "".join(f"<li>{escape(v)}</li>" for v in WARNINGS[schema])
         + "</ul>"
     )
-    html += "<p>研究结果不构成投资建议，不自动放宽风险约束或授权交易。</p><details><summary>完整可审查证据（包括失败、缺失与敏感性）</summary><pre>"
+    html += "<details><summary>来源文件与完整结果</summary>"
+    html += f"<p>文件校验值 SHA-256：{escape(expected_sha256)}</p><pre>"
     html += escape(json.dumps(value, ensure_ascii=False, indent=2)) + "</pre></details></html>"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding="utf-8")
