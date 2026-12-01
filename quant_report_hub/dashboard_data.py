@@ -320,7 +320,7 @@ def read_experiments(db: Path | None, limit: int = MAX_RUNS) -> tuple[list[dict]
             row["error"] = ""
             row["verified"] = False
             row["measurement"] = None
-            row["measurement_error"] = "历史指标缺少完整经济口径，仅供只读查看"
+            row["measurement_error"] = "历史指标缺少计算口径，补齐后可参与比较"
             try:
                 run = Path(row["run_path"])
                 # Index metrics are only a cache. A present standard artifact must

@@ -24,7 +24,7 @@ def test_evidence_cards_keep_unavailable_and_escape_snapshot(tmp_path, schema, m
     render_evidence(path, output, expected_sha256=file_hash(path))
     text = output.read_text(encoding="utf-8")
     assert "<script>" not in text and "&lt;script&gt;" in text
-    assert "failed" in text and "投资" in text
+    assert "failed" in text and "来源文件与完整结果" in text
     with pytest.raises(ValueError, match="hash"):
         render_evidence(path, output, expected_sha256="wrong")
     with pytest.raises(ValueError, match="separate"):

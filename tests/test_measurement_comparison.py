@@ -68,7 +68,7 @@ def test_dashboard_key_comes_from_common_validator_legacy_metrics_remain_visible
     assert not error and all(row["measurement"] for row in rows)
     table, _cards = experiment_panels(rows, tmp_path / "dash.html")
     assert 'data-basis="sha256:' in table
-    assert "只读来源指标" in table
+    assert "查看原始指标" in table
     legacy = tmp_path / "old"
     legacy.mkdir()
     store.upsert(
