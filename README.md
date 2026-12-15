@@ -1,5 +1,21 @@
 # quant-report-hub
 
+## 用随仓数据生成第一份报告
+
+在仓库根目录按 [Install](#install) 安装，使用锁定的 quant-lab 版本。
+选择一个尚不存在的报告目录，依次生成并从原始输入复算。
+
+```bash
+python -m quant_report_hub.portfolio_attribution --input examples/portfolio_attribution.json --out reports/portfolio
+python -m quant_report_hub.portfolio_attribution --input examples/portfolio_attribution.json --out reports/portfolio --verify
+```
+
+打开 `reports/portfolio/report.html`，用 `components.csv` 核对贡献明细。
+[口径说明](docs/PORTFOLIO_ATTRIBUTION.md)解释如何保留未归因的净值差额。股票或期货价差绘图需要另外准备相应回测输出。
+
+**Studio** 的四 ETF 周频研究模板 `etf-weekly-research` 使用 `QUANT_ETF_RECIPE` 指定的冻结配方，
+通过 quant-pipeline 读取研究报告。此处的跨账户归因示例可独立运行，需单独提供输入。
+
 多资产组合层新增[账户收益、现金/FX与风险归因桥接](docs/PORTFOLIO_ATTRIBUTION.md)：
 原生现金与 M5 产物复用现有核验；其他资产以明确证据层级适配，NAV 差分保留为残差，
 不同账户的外部资金与内部划转分别处理，并可读取事前协方差做 Euler 风险贡献。
