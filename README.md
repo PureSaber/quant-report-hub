@@ -47,12 +47,10 @@ python -m pip check
 `attribution.csv`和`reconciliation.csv`）。`standard/v2`及其run manifest先由
 `quant-lab`校验hash、schema和血缘，报告代码随后才读取Parquet；因此输入契约损坏不会降级为v1。
 
-`requirements.lock`是运行时、开发和editable构建环境的唯一锁文件。所有PyPI依赖均精确
-固定；内部`quant-lab`在项目元数据和锁中均指向不可变提交
-`126e0ce1ae3cad7121baf7c311365ca4a7ad42c8`，包含原生账本核验、不可变试验登记和现金/趋势独立干预。
-这是研究决策工作流已采用的提交，旧发布tag保持不变，禁止使用浮动分支。CI在Python3.10、
-3.11和3.12上均先按锁安装、执行前后`pip check`，再以`--no-deps --no-build-isolation`
-安装editable项目。
+运行、开发和 editable 构建共用 [requirements.lock](requirements.lock)。
+[pyproject.toml](pyproject.toml) 声明内部依赖，安装时按锁文件指定的提交加载 quant-lab。
+CI 在 Python 3.10、3.11 和 3.12 上按锁安装依赖，再以 `--no-deps --no-build-isolation`
+安装 editable 项目，前后各执行一次 `pip check`。
 
 重建锁文件时，使用独立构建工具环境的uv按Python3.10生成通用锁，保留跨平台条件依赖
 （exceptiongroup、tomli及其依赖）。本次使用uv0.12.22：
@@ -83,6 +81,14 @@ market impact、financing或residual的归因语义。若需要回滚，
 ## Usage
 
 ### 统一研究看板
+
+浏览已入库的研究时，用 `--lab-db` 指向 quant-lab 的实验索引。查看账户决策时，再用 `--decision-root` 指向含 `latest.json` 的目录。
+
+```powershell
+quant-report dashboard --lab-db reports/experiments.db --out reports/experiments.html
+```
+
+以下示例读取决策目录，并演示如何同时展示实验索引。
 
 ```powershell
 quant-report dashboard --decision-root ../review-runs --out reports/dashboard.html
